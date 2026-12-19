@@ -1,0 +1,177 @@
+<Window x:ClassModifier="internal" x:Class="QingYi.Panel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:QingYi"
+ Title="轻译" Width="478" SizeToContent="Height" AllowsTransparency="True" WindowStyle="None" ResizeMode="NoResize"
+ ShowInTaskbar="False" Topmost="True" Background="Transparent" UseLayoutRounding="True"
+ FontFamily="{StaticResource Font}" FontSize="14" Foreground="{DynamicResource Ink}"
+ PreviewKeyDown="OnKey" Deactivated="FocusLost" Closing="OnClosing" TextOptions.TextFormattingMode="Display">
+ <Border Margin="18,14,18,21" Background="{DynamicResource Surface}" CornerRadius="23" BorderThickness="1"
+         BorderBrush="{DynamicResource Edge}" x:Name="Frame">
+  <Border.Effect><DropShadowEffect BlurRadius="23" ShadowDepth="5" Opacity=".22" Direction="270" Color="#101727"/></Border.Effect>
+  <DockPanel LastChildFill="True">
+   <!-- 顶栏统一提供返回、拖拽与关闭行为，工具仅在翻译页显示。 -->
+   <Grid DockPanel.Dock="Top" Background="Transparent" MouseLeftButtonDown="MovePanel" Margin="14,10,10,8">
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+     <Button x:Name="Back" Style="{StaticResource Tool}" Content="&#xE72B;" ToolTip="返回" AutomationProperties.Name="返回" Click="GoBack" Visibility="Collapsed"/>
+     <Image x:Name="Logo" Source="{StaticResource AppIcon}" Width="25" Height="25" Margin="3,0,4,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <TextBlock Margin="5,0,0,1" FontSize="16" FontWeight="SemiBold" x:Name="Heading" Text="轻译"/>
+    </StackPanel>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+     <Button x:Name="SaveOptions" Visibility="Collapsed" Foreground="{DynamicResource Blue}" FontWeight="SemiBold" Content="保存设置" Click="CommitOptions" Margin="0,0,5,0"/>
+     <Button x:Name="HistoryButton" Style="{StaticResource Tool}" Content="&#xE81C;" ToolTip="翻译历史" AutomationProperties.Name="翻译历史" Click="OpenHistory"/>
+     <Button x:Name="SettingsButton" Style="{StaticResource Tool}" Content="&#xE713;" ToolTip="设置" AutomationProperties.Name="设置" Click="OpenSettings"/>
+     <Button Style="{StaticResource Tool}" Content="&#xE711;" ToolTip="收起  Esc" AutomationProperties.Name="收起" Click="CloseClick"/>
+    </StackPanel>
+   </Grid>
+   <Border x:Name="NoticeBox" DockPanel.Dock="Bottom" Margin="15,0,15,14" CornerRadius="10" Visibility="Collapsed"
+           Background="{DynamicResource Wash}" Padding="12,9">
+    <TextBlock x:Name="Notice" FontSize="13" Foreground="{DynamicResource Blue}" AutomationProperties.LiveSetting="Polite"/>
+   </Border>
+   <ScrollViewer Margin="0,0,1,9" x:Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="615" PanningMode="VerticalOnly">
+    <Grid Margin="14,0,14,4">
+     <StackPanel x:Name="TranslatePage">
+      <Border x:Name="Welcome" Style="{StaticResource Box}" Background="{DynamicResource Wash}" Margin="0,0,0,10" Visibility="Collapsed">
+       <DockPanel>
+        <Button Style="{StaticResource Tool}" DockPanel.Dock="Right" Content="&#xE711;" VerticalAlignment="Top" Height="20" Width="20" FontSize="12" AutomationProperties.Name="知道了" Click="GotIt"/>
+        <StackPanel>
+         <TextBlock Text="选中文字，点击旁边的翻译图标" FontWeight="SemiBold" Foreground="{DynamicResource Blue}" Margin="0,0,0,5"/>
+         <TextBlock x:Name="Tip" Style="{StaticResource Small}"/>
+        </StackPanel>
+       </DockPanel>
+      </Border>
+      <DockPanel x:Name="Excerpt" Visibility="Collapsed" Margin="5,4,1,4">
+       <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE70F;" ToolTip="编辑原文" AutomationProperties.Name="编辑原文" Click="EditOriginal"/>
+       <Button x:Name="ReadExcerpt" DockPanel.Dock="Right" Style="{StaticResource Speak}" Tag="朗读原文" Click="ReadAloud"/>
+       <TextBlock x:Name="ExcerptText" FontSize="20" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <Border x:Name="SourceCard" Style="{StaticResource Box}" Padding="14,9,14,12">
+       <StackPanel>
+        <Grid Margin="0,0,0,4">
+         <StackPanel Orientation="Horizontal">
+          <TextBlock Text="&#xE774;" Style="{StaticResource Icon}" Foreground="{DynamicResource Blue}" FontSize="15" Margin="1,0,7,0"/>
+          <TextBlock Text="{Binding Detected}" FontSize="13" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" MaxWidth="104"/>
+          <TextBlock Text="&#xE72A;" FontSize="13" Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Margin="12,0,2,0"/>
+          <ComboBox x:Name="TargetPicker" Foreground="{DynamicResource Blue}" AutomationProperties.Name="目标语言" ToolTip="自动模式下中文译英语，其他语言译中文" SelectionChanged="LanguageChanged"/>
+          <TextBlock x:Name="AutoTarget" Text="中 / 英" FontSize="12" Foreground="{DynamicResource Muted}" Margin="2,0,0,0"/>
+         </StackPanel>
+         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+          <Button x:Name="ReadInput" Style="{StaticResource Speak}" Tag="朗读原文" Click="ReadAloud" Visibility="Collapsed"/>
+          <Button Style="{StaticResource Tool}" x:Name="ClearInput" Content="&#xE894;" ToolTip="清空输入" AutomationProperties.Name="清空输入" Click="ResetText" Visibility="Collapsed"/>
+         </StackPanel>
+        </Grid>
+        <Border Style="{StaticResource Rule}" Margin="0,0,0,10"/>
+        <Grid Margin="1,0,0,10">
+         <TextBox x:Name="Editor" Text="{Binding Original,UpdateSourceTrigger=PropertyChanged}" FontSize="17" MinHeight="75" MaxHeight="180"
+                   AcceptsReturn="True" TextBlock.LineHeight="26" TextBlock.LineStackingStrategy="BlockLineHeight"
+                   AutomationProperties.Name="待翻译文本" TextChanged="Edited"/>
+         <TextBlock x:Name="Placeholder" IsHitTestVisible="False" FontSize="16" Margin="0,2,0,0" VerticalAlignment="Top"
+                    Text="输入或粘贴要翻译的内容" Foreground="{DynamicResource Muted}" Opacity=".79"/>
+        </Grid>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" x:Name="Submit" Style="{StaticResource Action}" Click="SubmitClick" AutomationProperties.Name="翻译">
+          <StackPanel Orientation="Horizontal">
+           <TextBlock x:Name="SubmitLabel" Text="翻译"/>
+           <TextBlock x:Name="EnterMark" Text="↵" FontFamily="Segoe UI Symbol" FontSize="15" Margin="9,-2,0,0"/>
+          </StackPanel>
+         </Button>
+         <TextBlock x:Name="Counter" Style="{StaticResource Small}" Text="Shift + Enter 换行" Margin="2,0,8,0"/>
+        </DockPanel>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Box}" Margin="0,9,0,0" x:Name="Loading" Visibility="Collapsed">
+       <StackPanel>
+        <DockPanel>
+         <Button x:Name="CancelCompact" Content="取消" DockPanel.Dock="Right" Foreground="{DynamicResource Blue}" FontSize="13" Padding="8,3" Click="SubmitClick"/>
+         <TextBlock x:Name="Stage" Text="正在翻译…" FontSize="13" Foreground="{DynamicResource Muted}"/>
+        </DockPanel>
+        <TextBox x:Name="PreviewText" Visibility="Collapsed" Margin="0,9,0,0" FontSize="16" IsReadOnly="True" MaxHeight="200"
+                 TextBlock.LineHeight="25" TextBlock.LineStackingStrategy="BlockLineHeight"/>
+        <ProgressBar IsIndeterminate="True" Height="3" Background="{DynamicResource Wash}" Foreground="{DynamicResource Blue}" BorderThickness="0" Margin="0,11,0,1"/>
+       </StackPanel>
+      </Border>
+      <Border x:Name="Result" Style="{StaticResource Box}" Margin="0,9,0,0" Padding="16,10,14,15" Visibility="Collapsed">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,5">
+         <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE8C8;" ToolTip="复制译文" AutomationProperties.Name="复制译文" Click="CopyTranslation"/>
+         <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE72C;" ToolTip="跳过缓存重新翻译" AutomationProperties.Name="重新翻译" Click="Force"/>
+         <Button x:Name="ReadTranslation" DockPanel.Dock="Right" Style="{StaticResource Speak}" Tag="朗读译文" Click="ReadAloud"/>
+         <TextBlock Text="{Binding ResultTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource Blue}"/>
+        </DockPanel>
+        <TextBox x:Name="MainText" IsReadOnly="True" Text="{Binding Translation,Mode=OneWay}" AutomationProperties.Name="通用翻译"
+                 MaxHeight="245" FontSize="16" TextBlock.LineHeight="25" TextBlock.LineStackingStrategy="BlockLineHeight"/>
+        <StackPanel x:Name="ContextBlock">
+         <Border Style="{StaticResource Rule}" Margin="0,14,0,8"/>
+         <DockPanel Margin="0,0,0,5">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE8C8;" ToolTip="复制环境语义" AutomationProperties.Name="复制环境语义" Click="CopyContext"/>
+          <Button x:Name="ReadContext" DockPanel.Dock="Right" Style="{StaticResource Speak}" Tag="朗读环境语义" Click="ReadAloud"/>
+          <TextBlock Text="{Binding ContextTitle}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource Blue}"/>
+         </DockPanel>
+         <TextBox x:Name="ExtraText" IsReadOnly="True" Text="{Binding Context,Mode=OneWay}" AutomationProperties.Name="环境语义"
+                  MaxHeight="160" FontSize="14.5" TextBlock.LineHeight="23" TextBlock.LineStackingStrategy="BlockLineHeight"/>
+        </StackPanel>
+        <TextBlock Text="{Binding Provenance}" Style="{StaticResource Small}" Margin="0,12,0,0"/>
+       </StackPanel>
+      </Border>
+      <Grid x:Name="Selectors" Margin="3,9,1,-2">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <StackPanel Orientation="Horizontal">
+        <Ellipse Fill="{DynamicResource Green}" x:Name="Dot" Width="7" Height="7" Margin="5,0,0,0"/>
+        <ComboBox x:Name="Model" FontSize="12.5" MaxWidth="222" ToolTip="Codex 翻译模型" AutomationProperties.Name="翻译模型" SelectionChanged="ModelChanged"/>
+       </StackPanel>
+       <StackPanel Grid.Column="1" Orientation="Horizontal">
+        <TextBlock Text="&#xE821;" Style="{StaticResource Icon}" FontSize="14" Foreground="{DynamicResource Muted}"/>
+        <ComboBox x:Name="Scene" FontSize="12.5" ToolTip="工作场景" AutomationProperties.Name="工作场景" SelectionChanged="SceneChanged"/>
+       </StackPanel>
+      </Grid>
+     </StackPanel>
+     <!-- 历史与设置在同一个浮窗切换，避免叠加窗口。 -->
+     <StackPanel x:Name="HistoryPage" Visibility="Collapsed">
+      <Border Style="{StaticResource Box}" Padding="12,10">
+       <DockPanel>
+        <TextBlock Text="&#xE721;" Style="{StaticResource Icon}" Foreground="{DynamicResource Muted}" Margin="1,0,9,0"/>
+        <Grid>
+         <TextBox x:Name="Search" AutomationProperties.Name="搜索原文或译文" TextChanged="SearchChanged"/>
+         <TextBlock x:Name="SearchHint" Text="搜索原文或译文" IsHitTestVisible="False" Foreground="{DynamicResource Muted}"/>
+        </Grid>
+       </DockPanel>
+      </Border>
+      <DockPanel Margin="4,7,0,7">
+       <Button x:Name="ClearAll" Foreground="{DynamicResource Warn}" DockPanel.Dock="Right" FontSize="13" Content="清空历史" Click="ClearClick"/>
+       <TextBlock Text="仅保存在本机，过期后自动清理" Style="{StaticResource Small}"/>
+      </DockPanel>
+      <Border Style="{StaticResource Box}" Padding="5">
+       <Grid>
+        <StackPanel x:Name="NoRows" Margin="0,42">
+         <TextBlock Style="{StaticResource Icon}" Text="&#xE81C;" FontSize="28" Foreground="{DynamicResource Muted}"/>
+         <TextBlock x:Name="EmptyLabel" Text="还没有翻译记录" Style="{StaticResource Small}" HorizontalAlignment="Center" Margin="0,9,0,0"/>
+        </StackPanel>
+        <ItemsControl x:Name="Rows">
+         <ItemsControl.ItemTemplate>
+          <DataTemplate>
+           <DockPanel Margin="1,1">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Tool}" Content="&#xE74D;" FontSize="14" Click="DeleteRow" ToolTip="删除此条" AutomationProperties.Name="删除此条"/>
+            <Button Click="ReadRow" HorizontalContentAlignment="Stretch" Padding="9,8">
+             <StackPanel>
+              <DockPanel>
+               <TextBlock DockPanel.Dock="Right" Text="{Binding Last,StringFormat={}{0:MM/dd HH:mm}}" Style="{StaticResource Small}" Margin="10,0,0,0"/>
+               <TextBlock Text="{Binding Preview}" FontSize="15" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+              <DockPanel Margin="0,5,0,0">
+               <TextBlock DockPanel.Dock="Right" Text="{Binding Hits,StringFormat={}{0} 次}" Style="{StaticResource Small}" Margin="8,0,0,0"/>
+               <TextBlock Text="{Binding Caption}" Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+              </DockPanel>
+             </StackPanel>
+            </Button>
+           </DockPanel>
+          </DataTemplate>
+         </ItemsControl.ItemTemplate>
+        </ItemsControl>
+       </Grid>
+      </Border>
+      <Button x:Name="More" Content="查看更多" Click="LoadMore" Margin="0,4,0,0"/>
+     </StackPanel>
+     <local:Options x:Name="Options" Visibility="Collapsed"/>
+    </Grid>
+   </ScrollViewer>
+  </DockPanel>
+ </Border>
+</Window>

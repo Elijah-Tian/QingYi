@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <!-- WPF 主窗口通过清单声明 PerMonitorV2，WinForms 仅用于托盘。 -->
+    <NoWarn>$(NoWarn);WFO0003</NoWarn>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>QingYi.ico</ApplicationIcon>
+    <Product>轻译</Product>
+    <Version>1.1.0</Version>
+    <Description>划词与快捷输入翻译</Description>
+    <SatelliteResourceLanguages>zh-Hans;en</SatelliteResourceLanguages>
+    <!-- 单文件发布包含额外的运行时依赖，单独锁定，避免普通编译来回改写依赖清单。 -->
+    <NuGetLockFilePath Condition="'$(PublishSingleFile)' == 'true' And '$(RuntimeIdentifier)' == 'win-x64'">$(MSBuildProjectDirectory)\packages.publish.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" Version="10.0.16" />
+    <PackageReference Include="SQLitePCLRaw.provider.winsqlite3" Version="3.0.5" />
+    <Resource Include="QingYi.ico"/>
+    <InternalsVisibleTo Include="QingYi.Tests" />
+  </ItemGroup>
+</Project>

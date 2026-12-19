@@ -1,0 +1,59 @@
+<UserControl x:ClassModifier="internal" x:Class="QingYi.Options" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <StackPanel>
+  <Border Style="{StaticResource Box}" Padding="15,9">
+   <StackPanel>
+    <CheckBox x:Name="Startup" Content="开机时自动启动"/>
+    <Border Style="{StaticResource Rule}"/>
+    <CheckBox x:Name="PickText" Content="选中文字后显示翻译图标"/>
+    <Border Style="{StaticResource Rule}"/>
+    <DockPanel>
+     <ComboBox x:Name="Hotkey" DockPanel.Dock="Right" AutomationProperties.Name="快捷键"/>
+     <TextBlock Text="快捷输入"/>
+    </DockPanel>
+    <Border Style="{StaticResource Rule}"/>
+    <DockPanel>
+     <ComboBox x:Name="Theme" DockPanel.Dock="Right" AutomationProperties.Name="外观"/>
+     <TextBlock Text="外观"/>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+  <TextBlock Style="{StaticResource Group}" Text="翻译偏好"/>
+  <Border Style="{StaticResource Box}" Padding="15,9">
+   <StackPanel>
+    <DockPanel>
+     <ComboBox x:Name="TargetPicker" DockPanel.Dock="Right" AutomationProperties.Name="默认目标语言"/>
+     <TextBlock Text="目标语言"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Small}" Text="自动模式下，中文译成英文，其他语言译成简体中文。"/>
+    <Border Style="{StaticResource Rule}"/>
+    <DockPanel>
+     <ComboBox x:Name="Scene" DockPanel.Dock="Right" AutomationProperties.Name="默认工作场景" SelectionChanged="SceneChange"/>
+     <TextBlock Text="工作场景"/>
+    </DockPanel>
+    <StackPanel x:Name="Detail" Visibility="Collapsed" Margin="0,6,0,4">
+     <TextBox x:Name="Description" AcceptsReturn="True" Background="{DynamicResource Surface}" MinHeight="70" MaxHeight="118" MaxLength="500" Padding="9" AutomationProperties.Name="描述工作场景" TextBlock.LineHeight="21"/>
+     <TextBlock Style="{StaticResource Small}" Margin="0,5,0,0" Text="描述你的领域或专业术语，最多 500 字。请勿填写敏感信息。"/>
+    </StackPanel>
+   </StackPanel>
+  </Border>
+  <TextBlock Style="{StaticResource Group}" Text="Codex"/>
+  <Border Style="{StaticResource Box}" Padding="15,9">
+   <StackPanel>
+    <DockPanel>
+     <Button Style="{StaticResource Tool}" DockPanel.Dock="Right" Content="&#xE72C;" Click="Reload" AutomationProperties.Name="刷新模型" ToolTip="刷新模型"/>
+     <ComboBox x:Name="Model" DockPanel.Dock="Right" MaxWidth="240" AutomationProperties.Name="默认翻译模型"/>
+     <TextBlock Text="翻译模型"/>
+    </DockPanel>
+    <TextBlock Style="{StaticResource Small}" x:Name="Connection" Margin="0,4,0,0"/>
+    <Border Style="{StaticResource Rule}"/>
+    <DockPanel>
+     <Button Content="选择…" DockPanel.Dock="Right" Foreground="{DynamicResource Blue}" Click="Browse"/>
+     <Button x:Name="ResetPath" Content="自动查找" DockPanel.Dock="Right" Foreground="{DynamicResource Blue}" Click="UseDefault"/>
+     <TextBlock x:Name="FileLabel" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+    </DockPanel>
+   </StackPanel>
+  </Border>
+  <TextBlock Style="{StaticResource Small}" Margin="5,10,5,12" Text="仅使用 ChatGPT 登录。原文和工作场景会发给 Codex，受账号额度与计费设置约束。历史记录保存在本机。"/>
+
+ </StackPanel>
+</UserControl>

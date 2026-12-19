@@ -1,0 +1,31 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="轻译" Manufacturer="QingYi" Version="1.1.0" Language="2052" Codepage="936"
+           UpgradeCode="1DB3F9D5-A5EA-469D-B86F-8D3A9C11B7AE" Scope="perUser" InstallerVersion="500">
+    <SummaryInformation Description="轻译 Windows x64" Manufacturer="QingYi" Codepage="936"/>
+    <MajorUpgrade DowngradeErrorMessage="本机已有更高版本的轻译。" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="none"/>
+    <Icon Id="Light.ico" SourceFile="src\QingYi.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="Light.ico"/>
+    <Property Id="ARPNOMODIFY" Value="1"/>
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="UserPrograms" Name="Programs">
+        <Directory Id="INSTALLDIR" Name="QingYi">
+          <Component Id="Client" Guid="19DEFA72-B433-4822-8899-40B11566C7E7">
+            <RegistryValue Root="HKCU" Key="Software\QingYi" Name="InstallPath" Value="[INSTALLDIR]" Type="string" KeyPath="yes"/>
+            <File Id="Program" Source="dist\QingYi.exe">
+              <Shortcut Id="StartMenu" Directory="ProgramMenuFolder" Name="轻译" WorkingDirectory="INSTALLDIR" Icon="Light.ico" Advertise="no"/>
+            </File>
+            <File Id="Notices" Source="dist\THIRD-PARTY-NOTICES.txt"/>
+            <RemoveFile Id="RemoveStartup" Directory="StartupFolder" Name="QingYi.lnk" On="uninstall"/>
+            <RemoveFolder Id="CleanInstallDir" On="uninstall"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+    <StandardDirectory Id="ProgramMenuFolder"/>
+    <StandardDirectory Id="StartupFolder"/>
+    <Feature Id="Main" Title="轻译" Level="1">
+      <ComponentRef Id="Client"/>
+    </Feature>
+  </Package>
+</Wix>
